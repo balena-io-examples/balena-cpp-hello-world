@@ -1,10 +1,12 @@
-FROM debian:trixie-slim
-
-WORKDIR /hello-world
+# see more about dockerfile templates here: https://www.balena.io/docs/learn/develop/dockerfile/#dockerfile-templates
+# The image being used to build the application in multi-stage build
+FROM debian:trixie-slim AS build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates cmake curl libboost-context-dev libcurl4-openssl-dev libssl-dev \
+    ca-certificates cmake curl g++ make libboost-context-dev libcurl4-openssl-dev libssl-dev \
     && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /hello-world
 
 # Lithium has no releases, so pin it to a commit for reproducible builds
 ARG LITHIUM_COMMIT=33da2beb9d354b6d5b8676f12c9c34f16daef299
@@ -23,8 +25,23 @@ RUN mkdir -p /tmp/lithium bin include \
 
 COPY CMakeLists.txt .
 COPY src/ src/
+
+RUN cmake -DCMAKE_BUILD_TYPE=Release . && make
+
+# Image that will be used to run the application
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libboost-context1.83.0 libcurl4t64 libssl3t64 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /hello-world
+
+COPY --from=build /hello-world/my_api ./
 COPY views/ views/
 
-RUN cmake -LH . && make
+# Use an unprivileged user instead of root for security
+RUN useradd --system --no-create-home app
+USER app
 
 CMD ["./my_api"]

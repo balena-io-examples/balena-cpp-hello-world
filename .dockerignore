@@ -53,3 +53,10 @@ include/
 *.exe
 *.out
 *.app
+
+# Not needed in the build context
+.git/
+.github/
+.versionbot/
+*.md
+logo.png
