@@ -1,4 +1,64 @@
 - commits:
+    - subject: Harden the container image
+      hash: ae4e6f161fdad95c81c440467618c3124b2ab918
+      body: |
+        - Use a multi-stage build so the runtime image only has the binary,
+          the views and the shared libraries it links against, without the
+          compiler, CMake or headers
+        - Build with CMAKE_BUILD_TYPE=Release for an optimised binary
+        - Run as an unprivileged user instead of root, as in the Node.js
+          hello-world example
+        - Exclude non-build files from the build context
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+    - subject: Update dependencies
+      hash: 5e3fd909e759fdea0225b2765905f507b9eb0257
+      body: |
+        - Bump the base image from debian:bookworm-slim to debian:trixie-slim
+        - Pin Lithium to a commit and fetch it as a tarball, instead of piping
+          its install.sh from master, which always cloned the latest code
+        - Install libssl-dev for the OpenSSL headers Lithium needs, and drop
+          libpq-dev and git, which the build doesn't use
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+    - subject: Rebrand the welcome page with the new balena logo and palette
+      hash: 77bae3e7c6e2c978b708d9f05a48d95a2b9f235b
+      body: |
+        Replace the navbar logo with the new balena wordmark in warm white
+        ink on a plum black navbar, shown at 22px as the new SVG has no
+        built-in padding. Add an SVG favicon of the balena b that switches
+        to the light ink on dark browser themes, replacing the unreferenced
+        favicon.ico.
+
+        Restyle the page in the brand palette: plum black text on warm white,
+        a mushroom header band, 1px linework, plum black buttons, and an
+        orange underline on the heading. Recolour the confetti to match.
+
+        Drop Google Fonts for the system font stack, so the page loads
+        nothing third-party, and move the logo's inline style into main.css.
+
+        Stop the confetti canvas causing a horizontal scrollbar.
+      footer:
+        Change-type: patch
+        change-type: patch
+        Signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+        signed-off-by: Rahul Thakoor <13220877+rahul-thakoor@users.noreply.github.com>
+      author: Rahul Thakoor
+      nested: []
+  version: 1.0.6
+  title: ""
+  date: 2026-12-15T08:22:26.567Z
+- commits:
     - subject: "patch: Replace base image with Docker Official base image"
       hash: a9e0ec83ebb4e045c92299d4cc5e41d8fabfcb90
       body: ""
