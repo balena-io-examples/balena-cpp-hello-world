@@ -1,16 +1,25 @@
-FROM debian:bookworm-slim
+FROM debian:trixie-slim
 
 WORKDIR /hello-world
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates git libboost-context-dev libboost-dev libpq-dev cmake curl libcurl4-openssl-dev \
+    build-essential ca-certificates cmake curl libboost-context-dev libcurl4-openssl-dev libssl-dev \
     && rm -rf /var/lib/apt/lists/*
+
+# Lithium has no releases, so pin it to a commit for reproducible builds
+ARG LITHIUM_COMMIT=33da2beb9d354b6d5b8676f12c9c34f16daef299
 
 # Enable pipefail flag to avoid masking curl failures in piped command
 # https://github.com/hadolint/hadolint/wiki/DL4006
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-RUN curl https://raw.githubusercontent.com/matt-42/lithium/master/install.sh | bash -s -
+# Install the Lithium headers and symbol generator, as its install.sh does
+RUN mkdir -p /tmp/lithium bin include \
+    && curl -fsSL "https://github.com/matt-42/lithium/archive/${LITHIUM_COMMIT}.tar.gz" \
+    | tar -xz --strip-components=1 -C /tmp/lithium \
+    && g++ -O3 -DNDEBUG -std=c++17 /tmp/lithium/libraries/symbol/symbol/symbol_generator.cc -o bin/li_symbol_generator \
+    && cp /tmp/lithium/single_headers/*.hh include/ \
+    && rm -rf /tmp/lithium
 
 COPY CMakeLists.txt .
 COPY src/ src/
